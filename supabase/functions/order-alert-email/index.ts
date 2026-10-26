@@ -94,7 +94,7 @@ serve(async (req) => {
 
     const { data: dbItems } = await supabaseAdmin
       .from("order_items")
-      .select("product_name, product_price, quantity")
+      .select("product_name, product_price, quantity, session_name, installment_plan_name")
       .eq("order_id", orderId);
 
     const customerName = orderRow.customer_name;
