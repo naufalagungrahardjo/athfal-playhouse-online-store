@@ -133,9 +133,15 @@ serve(async (req) => {
     const recipientEmails = alertAdmins.map((a: any) => a.email);
 
     // Format items list
-    const itemsList = items?.map((item: any) =>
-      `• ${escapeHtml(item.product_name)} x${escapeHtml(item.quantity)} - Rp ${Number(item.product_price * item.quantity).toLocaleString("id-ID")}`
-    ).join("<br>") || "No items";
+    const itemsList = items?.map((item: any) => {
+      const details: string[] = [];
+      if (item.session_name) details.push(`Session: ${escapeHtml(item.session_name)}`);
+      if (item.installment_plan_name) details.push(`Plan: ${escapeHtml(item.installment_plan_name)}`);
+      const detailsHtml = details.length > 0
+        ? `<br><span style="color: #555; font-size: 13px;">&nbsp;&nbsp;${details.join(" &bull; ")}</span>`
+        : "";
+      return `• ${escapeHtml(item.product_name)} x${escapeHtml(item.quantity)} - Rp ${Number(item.product_price * item.quantity).toLocaleString("id-ID")}${detailsHtml}`;
+    }).join("<br>") || "No items";
 
     const formattedTotal = `Rp ${Number(totalAmount).toLocaleString("id-ID")}`;
     const formattedSubtotal = `Rp ${Number(subtotal || 0).toLocaleString("id-ID")}`;
