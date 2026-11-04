@@ -6,12 +6,16 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { DEFAULT_COPY, type WebsiteCopy } from '@/hooks/useWebsiteCopy';
 
 const AdminCheckoutTerms = () => {
   const { toast } = useToast();
   const [saving, setSaving] = useState(false);
-  const [terms, setTerms] = useState(DEFAULT_COPY.checkoutTerms);
+  const [tab, setTab] = useState<'checkoutTerms' | 'checkoutTermsPlayspace'>('checkoutTerms');
+  const [allTerms, setAllTerms] = useState({ checkoutTerms: DEFAULT_COPY.checkoutTerms, checkoutTermsPlayspace: DEFAULT_COPY.checkoutTermsPlayspace });
+  const terms = allTerms[tab];
+  const setTerms = (fn: (prev: typeof terms) => typeof terms) => setAllTerms(a => ({ ...a, [tab]: fn(a[tab]) }));
 
   useEffect(() => {
     const load = async () => {
@@ -22,9 +26,10 @@ const AdminCheckoutTerms = () => {
         .maybeSingle();
       if (data?.content && typeof data.content === 'object') {
         const stored = data.content as any;
-        if (stored.checkoutTerms) {
-          setTerms({ ...DEFAULT_COPY.checkoutTerms, ...stored.checkoutTerms });
-        }
+        setAllTerms({
+          checkoutTerms: { ...DEFAULT_COPY.checkoutTerms, ...(stored.checkoutTerms || {}) },
+          checkoutTermsPlayspace: { ...DEFAULT_COPY.checkoutTermsPlayspace, ...(stored.checkoutTermsPlayspace || {}) },
+        });
       }
     };
     load();
@@ -40,7 +45,7 @@ const AdminCheckoutTerms = () => {
         .maybeSingle();
 
       const currentContent = (existing?.content as Record<string, any>) || {};
-      const updatedContent = { ...currentContent, checkoutTerms: terms };
+      const updatedContent = { ...currentContent, ...allTerms };
 
       const { error } = await supabase
         .from('website_copy')
@@ -63,6 +68,18 @@ const AdminCheckoutTerms = () => {
       <p className="text-muted-foreground">
         Edit the terms & conditions content shown to customers before checkout.
       </p>
+
+      <Tabs value={tab} onValueChange={(v) => setTab(v as any)}>
+        <TabsList>
+          <TabsTrigger value="checkoutTerms">General Products</TabsTrigger>
+          <TabsTrigger value="checkoutTermsPlayspace">Playspace</TabsTrigger>
+        </TabsList>
+      </Tabs>
+      {tab === 'checkoutTermsPlayspace' && (
+        <p className="text-sm text-muted-foreground">
+          Shown only when a customer checks out Playspace products. Leave empty to use the General Products terms.
+        </p>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Indonesian */}

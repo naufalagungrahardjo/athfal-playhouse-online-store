@@ -49,6 +49,7 @@ export type WebsiteCopy = {
   productCategories: ProductCategoryCopy;
   paymentConfirmation: PaymentConfirmationCopy;
   checkoutTerms: CheckoutTermsCopy;
+  checkoutTermsPlayspace: CheckoutTermsCopy;
 };
 
 const DEFAULT_COPY: WebsiteCopy = {
@@ -103,6 +104,10 @@ const DEFAULT_COPY: WebsiteCopy = {
       en: "By proceeding with this order, I agree to the applicable terms and conditions.",
     },
   },
+  checkoutTermsPlayspace: {
+    title: { id: "", en: "" },
+    content: { id: "", en: "" },
+  },
 };
 
 function mergeCopy(stored: any): WebsiteCopy {
@@ -113,6 +118,7 @@ function mergeCopy(stored: any): WebsiteCopy {
     productCategories: { ...DEFAULT_COPY.productCategories, ...stored.productCategories },
     paymentConfirmation: { ...DEFAULT_COPY.paymentConfirmation, ...stored.paymentConfirmation },
     checkoutTerms: { ...DEFAULT_COPY.checkoutTerms, ...stored.checkoutTerms },
+    checkoutTermsPlayspace: { ...DEFAULT_COPY.checkoutTermsPlayspace, ...stored.checkoutTermsPlayspace },
   };
 }
 

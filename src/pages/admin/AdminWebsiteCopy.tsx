@@ -59,6 +59,7 @@ const AdminWebsiteCopy = () => {
           productCategories: { ...DEFAULT_COPY.productCategories, ...stored.productCategories },
           paymentConfirmation: { ...DEFAULT_COPY.paymentConfirmation, ...stored.paymentConfirmation },
           checkoutTerms: { ...DEFAULT_COPY.checkoutTerms, ...stored.checkoutTerms },
+          checkoutTermsPlayspace: { ...DEFAULT_COPY.checkoutTermsPlayspace, ...stored.checkoutTermsPlayspace },
         });
       }
       setCopyLoading(false);

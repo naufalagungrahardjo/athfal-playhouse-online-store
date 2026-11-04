@@ -67,8 +67,9 @@ const CheckoutForm = ({
   const [showTermsDialog, setShowTermsDialog] = useState(false);
 
   const lang = language === 'id' ? 'id' : 'en';
-  const termsTitle = copy.checkoutTerms?.title?.[lang] || copy.checkoutTerms?.title?.en || 'Terms & Conditions';
-  const termsContent = copy.checkoutTerms?.content?.[lang] || copy.checkoutTerms?.content?.en || '';
+  const pt = isPlayspace ? copy.checkoutTermsPlayspace : undefined;
+  const termsTitle = pt?.title?.[lang] || pt?.title?.en || copy.checkoutTerms?.title?.[lang] || copy.checkoutTerms?.title?.en || 'Terms & Conditions';
+  const termsContent = pt?.content?.[lang] || pt?.content?.en || copy.checkoutTerms?.content?.[lang] || copy.checkoutTerms?.content?.en || '';
 
   const handleConsentClick = () => {
     if (!consentChecked) {
