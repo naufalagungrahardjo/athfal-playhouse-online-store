@@ -510,6 +510,7 @@ export const OrderDetailsDialog = ({ order, isOpen, onClose, onOrderUpdated }: O
                   </div>
                 )}
               </div>
+              {!playspaceInfo && (<>
               {/* Guardian Status (always shown) */}
               <div>
                 <label className="text-sm font-medium text-gray-500">Guardian Status</label>
@@ -607,7 +608,21 @@ export const OrderDetailsDialog = ({ order, isOpen, onClose, onOrderUpdated }: O
                   </SelectContent>
                 </Select>
               </div>
+              </>)}
             </div>
+            {playspaceInfo && (
+              <div className="mt-4 rounded-lg border border-primary/30 bg-primary/5 p-4">
+                <h4 className="font-semibold mb-3">🎉 Informasi Reservasi Playspace</h4>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {playspaceInfo.map((f) => (
+                    <div key={f.label}>
+                      <label className="text-sm font-medium text-muted-foreground">{f.label}</label>
+                      <p className="text-sm">{f.value || '-'}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           <Separator />
@@ -843,7 +858,7 @@ export const OrderDetailsDialog = ({ order, isOpen, onClose, onOrderUpdated }: O
           })()}
 
           {/* Notes */}
-          {order.notes && (
+          {order.notes && !playspaceInfo && (
             <>
               <Separator />
               <div>

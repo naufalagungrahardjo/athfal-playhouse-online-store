@@ -129,3 +129,16 @@ const PlayspaceFields = ({ formData, handleInputChange }: Props) => {
 };
 
 export default PlayspaceFields;
+
+/** Parses notes written by buildPlayspaceNotes into label/value pairs (null if not a Playspace order). */
+export const parsePlayspaceNotes = (notes?: string | null): Array<{ label: string; value: string }> | null => {
+  if (!notes || !notes.includes("[Reservasi Playspace]")) return null;
+  return notes
+    .split("\n")
+    .map((l) => l.trim())
+    .filter((l) => l && l !== "[Reservasi Playspace]" && l.includes(":"))
+    .map((l) => {
+      const i = l.indexOf(":");
+      return { label: l.slice(0, i).trim(), value: l.slice(i + 1).trim() };
+    });
+};
