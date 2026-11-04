@@ -10,6 +10,7 @@ import { Trash2, Plus, Minus, ShoppingCart, Check } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from "@/integrations/supabase/client";
 import { getVariantIdFromProductId } from '@/lib/orderItemMetadata';
+import { AlertDialog, AlertDialogAction, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 
 // Format currency
 const formatCurrency = (amount: number) => {
@@ -175,8 +176,17 @@ const CartPage = () => {
     return item.quantity > eff && eff > 0;
   });
 
+  const playspaceCount = items.filter(i => i.product.category === 'playspace').length;
+  const hasMixedPlayspace = playspaceCount > 0 && playspaceCount < items.length;
+  const [showPlayspaceDialog, setShowPlayspaceDialog] = useState(false);
+
   const handleCheckout = async () => {
     if (items.length === 0) return;
+
+    if (hasMixedPlayspace) {
+      setShowPlayspaceDialog(true);
+      return;
+    }
 
     // Block checkout if any item is unavailable (sold out or hidden)
     if (hasUnavailableItems) {
@@ -523,6 +533,7 @@ const CartPage = () => {
                               item.product.category === 'tahsin-class' ? 'Tahsin Class' :
                               item.product.category === 'play-kit' ? 'Play Kit' :
                               item.product.category === 'consultation' ? 'Psychological Consultation' :
+                              item.product.category === 'playspace' ? 'Play Space' :
                               'Merchandise & Others'}
                             </p>
                             
@@ -718,6 +729,21 @@ const CartPage = () => {
           </div>
         )}
       </div>
+      <AlertDialog open={showPlayspaceDialog} onOpenChange={setShowPlayspaceDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{language === 'id' ? 'Produk Playspace harus checkout terpisah' : 'Playspace must be checked out separately'}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {language === 'id'
+                ? 'Produk kategori Playspace tidak bisa digabung dengan produk dari kategori lain. Silakan hapus produk Playspace atau produk lainnya dari keranjang terlebih dahulu sebelum melanjutkan checkout.'
+                : 'Playspace products cannot be combined with products from other categories. Please remove either the Playspace product or the other products from your cart before checking out.'}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogAction>{language === 'id' ? 'Mengerti' : 'Got it'}</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };

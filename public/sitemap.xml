@@ -61,14 +61,8 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://athfalplayhouse.com/products/eduplay</loc>
-    <lastmod>2026-02-23</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://athfalplayhouse.com/products/consultation</loc>
-    <lastmod>2025-06-15</lastmod>
+    <loc>https://athfalplayhouse.com/products/playspace</loc>
+    <lastmod>2026-11-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -79,8 +73,20 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://athfalplayhouse.com/product/Akujadipetani2026</loc>
-    <lastmod>2026-10-25</lastmod>
+    <loc>https://athfalplayhouse.com/products/consultation</loc>
+    <lastmod>2025-06-15</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://athfalplayhouse.com/products/eduplay</loc>
+    <lastmod>2026-02-23</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://athfalplayhouse.com/product/PopupNov2026</loc>
+    <lastmod>2026-10-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -92,13 +98,13 @@
   </url>
   <url>
     <loc>https://athfalplayhouse.com/product/Privatespace</loc>
-    <lastmod>2026-10-25</lastmod>
+    <lastmod>2026-11-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://athfalplayhouse.com/product/Popupoct26</loc>
-    <lastmod>2026-10-25</lastmod>
+    <lastmod>2026-10-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -110,7 +116,7 @@
   </url>
   <url>
     <loc>https://athfalplayhouse.com/product/Playroom&bookcorner</loc>
-    <lastmod>2026-10-25</lastmod>
+    <lastmod>2026-11-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>

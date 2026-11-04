@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useWebsiteCopy } from "@/hooks/useWebsiteCopy";
 import { useToast } from "@/hooks/use-toast";
+import PlayspaceFields from "./PlayspaceFields";
 
 type CheckoutFormProps = {
   formData: {
@@ -26,6 +27,7 @@ type CheckoutFormProps = {
     childAge: string;
     childBirthdate: string;
     childGender: string;
+    [key: string]: string;
   };
   handleInputChange: (field: string, value: string) => void;
   handleSubmit: (e: React.FormEvent) => void;
@@ -42,6 +44,7 @@ type CheckoutFormProps = {
   autofillEnabled: boolean;
   onAutofillToggle: (enabled: boolean) => void;
   isLoggedIn: boolean;
+  isPlayspace?: boolean;
 };
 
 const CheckoutForm = ({
@@ -54,7 +57,8 @@ const CheckoutForm = ({
   total,
   autofillEnabled,
   onAutofillToggle,
-  isLoggedIn
+  isLoggedIn,
+  isPlayspace = false
 }: CheckoutFormProps) => {
   const { t, language } = useLanguage();
   const { copy } = useWebsiteCopy();
@@ -144,6 +148,10 @@ const CheckoutForm = ({
             required
           />
         </div>
+        {isPlayspace ? (
+          <PlayspaceFields formData={formData} handleInputChange={handleInputChange} />
+        ) : (
+        <>
         <div>
           <Label htmlFor="customerAddress">Address</Label>
           <Textarea
@@ -219,6 +227,8 @@ const CheckoutForm = ({
             placeholder={t('childAge')}
           />
         </div>
+        </>
+        )}
         <div>
           <Label htmlFor="paymentMethod">Payment Method *</Label>
           {activePaymentMethods.length === 0 ? (
@@ -249,6 +259,7 @@ const CheckoutForm = ({
             </Select>
           )}
         </div>
+        {!isPlayspace && (
         <div>
           <Label htmlFor="notes">Notes (Optional)</Label>
           <Textarea
@@ -259,6 +270,7 @@ const CheckoutForm = ({
             placeholder="Any special instructions or notes..."
           />
         </div>
+        )}
 
         {/* Consent Checkbox */}
         <div className={`flex items-start gap-3 p-4 border-2 rounded-lg cursor-pointer transition-colors ${
