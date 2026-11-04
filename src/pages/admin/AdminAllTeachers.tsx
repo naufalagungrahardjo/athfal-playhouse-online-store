@@ -1,3 +1,4 @@
+import { csvCell } from "@/lib/csvSafe";
 import { useState, useEffect, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -561,7 +562,7 @@ export default function AdminAllTeachers() {
   };
 
   const downloadCSV = (headers: string[], rows: string[][], filename: string) => {
-    const csv = [headers.join(","), ...rows.map(r => r.map(f => `"${(f || "").replace(/"/g, '""')}"`).join(","))].join("\r\n");
+    const csv = [headers.join(","), ...rows.map(r => r.map(csvCell).join(","))].join("\r\n");
     const blob = new Blob([csv], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a"); a.href = url; a.download = filename;

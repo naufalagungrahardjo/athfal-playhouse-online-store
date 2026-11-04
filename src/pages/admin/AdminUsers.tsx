@@ -1,3 +1,4 @@
+import { csvCell } from "@/lib/csvSafe";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -70,15 +71,7 @@ const AdminUsers = () => {
     const csvString = [
       headers.join(","),
       ...rows.map(row =>
-        row.map(field => {
-          if (
-            typeof field === "string" &&
-            (field.includes(",") || field.includes('"') || field.includes("\n"))
-          ) {
-            return `"${field.replace(/"/g, '""')}"`;
-          }
-          return field ?? "";
-        }).join(",")
+        row.map(csvCell).join(",")
       ),
     ].join("\r\n");
 

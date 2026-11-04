@@ -146,12 +146,23 @@ Deno.serve(async (req) => {
       });
     }
 
+    const MAX_BYTES = 15 * 1024 * 1024;
+    const allowedExt = ["jpg", "jpeg", "png", "webp", "gif", "heic", "heif", "pdf"];
+    const ext = (file.name.split(".").pop() || "").toLowerCase();
+    const typeOk = !file.type || file.type.startsWith("image/") || file.type === "application/pdf";
+    if (file.size > MAX_BYTES || !allowedExt.includes(ext) || !typeOk) {
+      return new Response(JSON.stringify({ error: "Only images or PDF files up to 15MB are allowed" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     // Get Google access token
     const accessToken = await getGoogleAccessToken();
 
     // Upload to Google Drive using multipart upload
     const metadata = {
-      name: `${userEmail}_${new Date().toISOString().split("T")[0]}_${Date.now()}.${file.name.split(".").pop()}`,
+      name: `${userEmail}_${new Date().toISOString().split("T")[0]}_${Date.now()}.${ext}`,
       parents: [folderId],
     };
 

@@ -93,7 +93,7 @@ serve(async (req) => {
       throw error;
     }
 
-    console.log(`Password reset successful for user ${userId} by admin ${user.email}`);
+    console.log(`Password reset successful for user ${userId} by admin ${user.id}`);
 
     return new Response(
       JSON.stringify({ success: true, message: "Password reset successfully" }),
