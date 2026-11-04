@@ -118,6 +118,11 @@ const CheckoutPage = () => {
     if (items.length === 0 && !orderCompletedRef.current) {
       navigate('/cart');
     }
+    // Playspace products must be checked out on their own
+    const ps = items.filter(i => i.product.category === 'playspace').length;
+    if (ps > 0 && ps < items.length && !orderCompletedRef.current) {
+      navigate('/cart');
+    }
 
     // Load applied promo from localStorage if it exists
     const storedPromo = localStorage.getItem('appliedPromo');
