@@ -13,6 +13,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import CheckoutForm from "@/components/checkout/CheckoutForm";
 import OrderSummary from "@/components/checkout/OrderSummary";
+import { buildPlayspaceNotes, PLAYSPACE_REQUIRED } from "@/components/checkout/PlayspaceFields";
+import { toast } from "@/hooks/use-toast";
 
 type PromoCode = {
   id: string;
@@ -38,7 +40,12 @@ const CheckoutPage = () => {
   const { processOrder, processing } = useOrderProcessing();
   const { user } = useAuth();
   
-  const [formData, setFormData] = useState({
+  const isPlayspace = items.length > 0 && items.every(i => i.product.category === 'playspace');
+  const [formData, setFormData] = useState<Record<string, string> & {
+    customerName: string; customerEmail: string; customerPhone: string; customerAddress: string;
+    guardianStatus: string; paymentMethod: string; notes: string; childName: string;
+    childAge: string; childBirthdate: string; childGender: string;
+  }>({
     customerName: '',
     customerEmail: '',
     customerPhone: '',
@@ -170,6 +177,14 @@ const CheckoutPage = () => {
       return;
     }
 
+    if (isPlayspace) {
+      const missing = PLAYSPACE_REQUIRED.filter(f => !String(formData[f.key] ?? '').trim());
+      if (missing.length > 0) {
+        toast({ variant: 'destructive', title: 'Data belum lengkap', description: `Mohon isi: ${missing.map(m => m.label).join(', ')}` });
+        return;
+      }
+    }
+
     // The order total reflects the FULL value of each sub-product (sum of all price
     // divisions). The first division is what the customer pays now (tracked server-side).
     const discountAmount = appliedPromo ? getDiscountAmount() : 0;
@@ -179,11 +194,8 @@ const CheckoutPage = () => {
 
     const result = await processOrder({
       ...formData,
-      childName: formData.childName,
-      childAge: formData.childAge,
-      childBirthdate: formData.childBirthdate,
-      childGender: formData.childGender,
-      items,
+      ...(isPlayspace ? { notes: buildPlayspaceNotes(formData), customerAddress: '', guardianStatus: '', childName: '', childAge: '', childBirthdate: '', childGender: '' } : {}),
+            items,
       subtotal: Math.round(fullSubtotal),
       taxAmount: Math.round(taxAmount),
       totalAmount: Math.round(totalAmount),
@@ -371,7 +383,7 @@ const CheckoutPage = () => {
           <div>
             <Card>
               <CardHeader>
-                <CardTitle>Customer Information</CardTitle>
+                <CardTitle>{isPlayspace ? 'Informasi Reservasi Playspace' : 'Customer Information'}</CardTitle>
               </CardHeader>
               <CardContent>
                 <CheckoutForm
@@ -385,6 +397,7 @@ const CheckoutPage = () => {
                   autofillEnabled={autofillEnabled}
                   onAutofillToggle={handleAutofillToggle}
                   isLoggedIn={!!user}
+                  isPlayspace={isPlayspace}
                 />
               </CardContent>
             </Card>

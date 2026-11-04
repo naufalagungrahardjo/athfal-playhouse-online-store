@@ -10,6 +10,7 @@ import { Trash2, Plus, Minus, ShoppingCart, Check } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from "@/integrations/supabase/client";
 import { getVariantIdFromProductId } from '@/lib/orderItemMetadata';
+import { AlertDialog, AlertDialogAction, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 
 // Format currency
 const formatCurrency = (amount: number) => {
@@ -175,8 +176,17 @@ const CartPage = () => {
     return item.quantity > eff && eff > 0;
   });
 
+  const playspaceCount = items.filter(i => i.product.category === 'playspace').length;
+  const hasMixedPlayspace = playspaceCount > 0 && playspaceCount < items.length;
+  const [showPlayspaceDialog, setShowPlayspaceDialog] = useState(false);
+
   const handleCheckout = async () => {
     if (items.length === 0) return;
+
+    if (hasMixedPlayspace) {
+      setShowPlayspaceDialog(true);
+      return;
+    }
 
     // Block checkout if any item is unavailable (sold out or hidden)
     if (hasUnavailableItems) {
