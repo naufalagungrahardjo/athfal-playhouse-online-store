@@ -181,6 +181,23 @@ serve(async (req) => {
       `;
     }
 
+    const isPlayspace = !!notes && String(notes).includes("[Reservasi Playspace]");
+    let playspaceSection = "";
+    if (isPlayspace) {
+      const rows = String(notes).split("\n").map((l: string) => l.trim())
+        .filter((l: string) => l && l !== "[Reservasi Playspace]" && l.includes(":"))
+        .map((l: string, i: number) => {
+          const k = l.indexOf(":");
+          return `<tr${i % 2 === 0 ? ' style="background: #fff5f8;"' : ""}>
+            <td style="padding: 8px; font-weight: bold; color: #555; width: 35%;">${escapeHtml(l.slice(0, k).trim())}</td>
+            <td style="padding: 8px;">${escapeHtml(l.slice(k + 1).trim() || "-")}</td>
+          </tr>`;
+        }).join("");
+      playspaceSection = `
+        <h3 style="color: #333; margin: 20px 0 10px 0;">🎉 Informasi Reservasi Playspace</h3>
+        <table style="width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; border: 1px solid #f8bbd0;">${rows}</table>`;
+    }
+
     const htmlBody = `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
         <h2 style="color: #e91e63; border-bottom: 2px solid #e91e63; padding-bottom: 10px;">
@@ -224,13 +241,14 @@ serve(async (req) => {
             <td style="padding: 8px; font-weight: bold; color: #555; vertical-align: top;">Address</td>
             <td style="padding: 8px; white-space: pre-line;">${escapeHtml(customerAddress)}</td>
           </tr>` : ""}
-          ${childInfoSection}
-          ${notes ? `
+          ${isPlayspace ? "" : childInfoSection}
+          ${notes && !isPlayspace ? `
           <tr style="background: #fffbe6;">
             <td style="padding: 8px; font-weight: bold; color: #555; vertical-align: top;">Notes</td>
             <td style="padding: 8px; white-space: pre-line;">${escapeHtml(notes)}</td>
           </tr>` : ""}
         </table>
+        ${playspaceSection}
 
         <h3 style="color: #333; margin: 20px 0 10px 0;">💰 Payment Summary</h3>
         <table style="width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px;">

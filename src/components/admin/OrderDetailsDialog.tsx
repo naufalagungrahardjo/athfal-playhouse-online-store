@@ -17,6 +17,7 @@ import { getAdminRole } from '@/pages/admin/helpers/getAdminRole';
 import { Textarea } from '@/components/ui/textarea';
 import { OrderBillingNoticesSection } from './billing/OrderBillingNoticesSection';
 import { Switch } from '@/components/ui/switch';
+import { parsePlayspaceNotes } from '@/components/checkout/PlayspaceFields';
 
 interface OrderItem {
   id: string;
@@ -381,6 +382,7 @@ export const OrderDetailsDialog = ({ order, isOpen, onClose, onOrderUpdated }: O
   };
 
   if (!order) return null;
+  const playspaceInfo = parsePlayspaceNotes(order.notes);
 
   // Map each payment division to the installment plan of the order item it belongs to.
   // Payments are stored sequentially per item, with the per-item "Pembayaran N" index
