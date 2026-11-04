@@ -533,6 +533,7 @@ const CartPage = () => {
                               item.product.category === 'tahsin-class' ? 'Tahsin Class' :
                               item.product.category === 'play-kit' ? 'Play Kit' :
                               item.product.category === 'consultation' ? 'Psychological Consultation' :
+                              item.product.category === 'playspace' ? 'Play Space' :
                               'Merchandise & Others'}
                             </p>
                             
@@ -728,6 +729,21 @@ const CartPage = () => {
           </div>
         )}
       </div>
+      <AlertDialog open={showPlayspaceDialog} onOpenChange={setShowPlayspaceDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{language === 'id' ? 'Produk Playspace harus checkout terpisah' : 'Playspace must be checked out separately'}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {language === 'id'
+                ? 'Produk kategori Playspace tidak bisa digabung dengan produk dari kategori lain. Silakan hapus produk Playspace atau produk lainnya dari keranjang terlebih dahulu sebelum melanjutkan checkout.'
+                : 'Playspace products cannot be combined with products from other categories. Please remove either the Playspace product or the other products from your cart before checking out.'}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogAction>{language === 'id' ? 'Mengerti' : 'Got it'}</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
