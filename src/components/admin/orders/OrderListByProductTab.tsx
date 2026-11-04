@@ -1,3 +1,4 @@
+import { csvCell } from "@/lib/csvSafe";
 import { useMemo, useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -28,11 +29,7 @@ interface Props {
 const fmtIDR = (n: number) =>
   new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(n || 0);
 
-const csvEscape = (v: any) => {
-  const s = v == null ? "" : String(v);
-  if (/[",\n]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
-  return s;
-};
+const csvEscape = csvCell;
 
 const isManualOrder = (o: any) =>
   typeof o.notes === "string" && o.notes.startsWith("[Manual Order]");

@@ -1,3 +1,4 @@
+import { csvCell } from "@/lib/csvSafe";
 
 import { format } from "date-fns";
 import { DateRange } from "react-day-picker";
@@ -27,11 +28,7 @@ export function exportOrdersToCSV(filteredOrders: any[], dateRange: DateRange | 
   });
   const csvString = [
     headers.join(","),
-    ...rows.map(row => row.map(field => {
-      if (typeof field === 'string' && (field.includes(',') || field.includes('"') || field.includes('\n')))
-        return `"${field.replace(/"/g, '""')}"`;
-      return field;
-    }).join(',')),
+    ...rows.map(row => row.map(csvCell).join(',')),
   ].join('\r\n');
   const blob = new Blob([csvString], { type: "text/csv" });
   const url = URL.createObjectURL(blob);
