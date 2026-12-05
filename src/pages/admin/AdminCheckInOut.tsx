@@ -14,6 +14,14 @@ import { format } from "date-fns";
 type Program = { id: string; name: string; num_meetings: number; students_hidden?: boolean };
 type Student = { id: string; name: string };
 type Enrollment = { id: string; student_id: string; program_id: string };
+type StudentClassOption = {
+  enrollmentId: string;
+  studentId: string;
+  programId: string;
+  studentName: string;
+  className: string;
+  label: string;
+};
 type CheckRecord = {
   id: string;
   enrollment_id: string;
@@ -254,11 +262,35 @@ export default function AdminCheckInOut() {
     return enrollments.filter((e) => !hiddenProgramIds.has(e.program_id));
   }, [enrollments, programs]);
 
-  // Only show students who are enrolled in at least one visible program
-  const enrolledStudents = useMemo(() => {
-    const ids = new Set(visibleEnrollments.map((e) => e.student_id));
-    return students.filter((s) => ids.has(s.id));
-  }, [visibleEnrollments, students]);
+  // Each enrollment is a separate option so students in multiple classes can be
+  // checked in/out against the exact class, not merely by their name.
+  const studentClassOptions = useMemo<StudentClassOption[]>(() => {
+    const studentMap = new Map(students.map((s) => [s.id, s.name]));
+    const programMap = new Map(programs.map((p) => [p.id, p.name]));
+    return visibleEnrollments
+      .map((enrollment) => {
+        const studentName = studentMap.get(enrollment.student_id);
+        const className = programMap.get(enrollment.program_id);
+        if (!studentName || !className) return null;
+        return {
+          enrollmentId: enrollment.id,
+          studentId: enrollment.student_id,
+          programId: enrollment.program_id,
+          studentName,
+          className,
+          label: `${studentName} - ${className}`,
+        };
+      })
+      .filter((option): option is StudentClassOption => option !== null)
+      .sort((a, b) => a.label.localeCompare(b.label));
+  }, [visibleEnrollments, students, programs]);
+
+  const selectStudentClass = (option: StudentClassOption) => {
+    setStudentId(option.studentId);
+    setProgramId(option.programId);
+    setStudentSearch(option.label);
+    setStudentSearchOpen(false);
+  };
 
   // Programs the selected student is enrolled in
   const studentPrograms = useMemo(() => {
@@ -287,6 +319,9 @@ export default function AdminCheckInOut() {
   const selectedProgram = programs.find((p) => p.id === programId);
   const selectedEnrollment = enrollments.find(
     (e) => e.student_id === studentId && e.program_id === programId
+  );
+  const selectedStudentClass = studentClassOptions.find(
+    (option) => option.enrollmentId === selectedEnrollment?.id
   );
 
   const handleOpenCamera = () => {
@@ -366,6 +401,8 @@ export default function AdminCheckInOut() {
         description: eventType === "check_in" ? "Student marked as present." : "Check-out recorded.",
       });
       setStudentId("");
+      setProgramId("");
+      setStudentSearch("");
       fetchAll();
     } catch (err: any) {
       toast({ variant: "destructive", title: "Failed", description: err.message || "Unknown error" });
@@ -453,7 +490,7 @@ export default function AdminCheckInOut() {
         </CardHeader>
         <CardContent className="space-y-3">
           <div>
-            <Label>Student</Label>
+            <Label>Student & Class</Label>
             <div className="relative">
               <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
               <Input
@@ -461,35 +498,33 @@ export default function AdminCheckInOut() {
                 onChange={(e) => {
                   setStudentSearch(e.target.value);
                   if (studentId) setStudentId("");
+                  if (programId) setProgramId("");
                   setStudentSearchOpen(true);
                 }}
                 onFocus={() => setStudentSearchOpen(true)}
                 onBlur={() => setTimeout(() => setStudentSearchOpen(false), 150)}
-                placeholder="Type student name (e.g. Alc)..."
+                placeholder="Type student or class name..."
                 className="pl-9"
               />
               {studentSearchOpen && studentSearch.trim() && !studentId && (
                 <div className="absolute z-50 mt-1 w-full bg-popover border rounded-md shadow-md max-h-[240px] overflow-y-auto">
                   {(() => {
-                    const matches = enrolledStudents.filter((s) =>
-                      s.name.toLowerCase().includes(studentSearch.trim().toLowerCase())
+                    const query = studentSearch.trim().toLowerCase();
+                    const matches = studentClassOptions.filter((option) =>
+                      option.label.toLowerCase().includes(query)
                     );
                     if (matches.length === 0) {
-                      return <div className="px-3 py-2 text-sm text-muted-foreground">No students found</div>;
+                      return <div className="px-3 py-2 text-sm text-muted-foreground">No students or classes found</div>;
                     }
-                    return matches.map((s) => (
+                    return matches.map((option) => (
                       <button
-                        key={s.id}
+                        key={option.enrollmentId}
                         type="button"
                         className="w-full text-left px-3 py-2 text-sm hover:bg-accent"
                         onMouseDown={(e) => e.preventDefault()}
-                        onClick={() => {
-                          setStudentId(s.id);
-                          setStudentSearch(s.name);
-                          setStudentSearchOpen(false);
-                        }}
+                        onClick={() => selectStudentClass(option)}
                       >
-                        {s.name}
+                        <span className="block overflow-x-auto whitespace-nowrap pb-1">{option.label}</span>
                       </button>
                     ));
                   })()}
@@ -497,22 +532,28 @@ export default function AdminCheckInOut() {
               )}
             </div>
             <Select
-              value={studentId}
-              onValueChange={(v) => {
-                setStudentId(v);
-                const s = enrolledStudents.find((x) => x.id === v);
-                if (s) setStudentSearch(s.name);
-                setStudentSearchOpen(false);
+              value={selectedStudentClass?.enrollmentId || ""}
+              onValueChange={(enrollmentId) => {
+                const option = studentClassOptions.find((item) => item.enrollmentId === enrollmentId);
+                if (option) selectStudentClass(option);
               }}
             >
-              <SelectTrigger className="mt-2">
-                <SelectValue placeholder="Or select from dropdown">
-                  {studentId ? enrolledStudents.find((s) => s.id === studentId)?.name : undefined}
+              <SelectTrigger className="mt-2 [&>span]:line-clamp-none">
+                <SelectValue placeholder="Or select student and class">
+                  {selectedStudentClass ? (
+                    <span className="block overflow-x-auto whitespace-nowrap text-left">{selectedStudentClass.label}</span>
+                  ) : undefined}
                 </SelectValue>
               </SelectTrigger>
               <SelectContent className="max-h-[240px] overflow-y-auto">
-                {enrolledStudents.map((s) => (
-                  <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
+                {studentClassOptions.map((option) => (
+                  <SelectItem
+                    key={option.enrollmentId}
+                    value={option.enrollmentId}
+                    className="[&>span:last-child]:overflow-x-auto [&>span:last-child]:whitespace-nowrap [&>span:last-child]:text-clip"
+                  >
+                    {option.label}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -521,7 +562,16 @@ export default function AdminCheckInOut() {
           {studentId && studentPrograms.length > 1 && (
             <div>
               <Label>Class</Label>
-              <Select value={programId} onValueChange={(v) => setProgramId(v)}>
+              <Select
+                value={programId}
+                onValueChange={(value) => {
+                  setProgramId(value);
+                  const option = studentClassOptions.find(
+                    (item) => item.studentId === studentId && item.programId === value
+                  );
+                  if (option) setStudentSearch(option.label);
+                }}
+              >
                 <SelectTrigger><SelectValue placeholder="Select class" /></SelectTrigger>
                 <SelectContent className="max-h-[240px] overflow-y-auto">
                   {studentPrograms.map((p) => (
@@ -617,9 +667,11 @@ export default function AdminCheckInOut() {
                     <div className="w-12 h-12 rounded border bg-muted" />
                   )}
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium truncate">{studentName(r.student_id)}</p>
+                    <p className="text-sm font-medium overflow-x-auto whitespace-nowrap pb-0.5">
+                      {studentName(r.student_id)} - {programName(r.program_id)}
+                    </p>
                     <p className="text-xs text-muted-foreground truncate">
-                      {programName(r.program_id)} · Session {r.meeting_number || "—"}
+                      Session {r.meeting_number || "—"}
                       {r.session_date ? ` · ${format(new Date(r.session_date), "EEE, d MMM yyyy")}` : ""}
                     </p>
                   </div>
