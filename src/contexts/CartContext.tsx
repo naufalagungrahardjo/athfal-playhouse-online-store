@@ -1,6 +1,8 @@
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 export type ProductCategory = string;
 
@@ -71,6 +73,7 @@ export const useCart = () => {
 };
 
 export const CartProvider = ({ children }: { children: ReactNode }) => {
+  const { language } = useLanguage();
   const [items, setItems] = useState<CartItem[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
 
@@ -187,6 +190,15 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
         }];
       }
     });
+    // Keep notification side effects outside the React state updater.
+    const currentQuantity = items.find(item => item.product.id === product.id)?.quantity ?? 0;
+    if (Math.min(currentQuantity + quantity, product.stock) > currentQuantity) {
+      toast.success(language === 'id' ? 'Produk ditambahkan ke keranjang' : 'Product added to cart', {
+        description: product.name,
+        duration: 3000,
+        id: 'cart-product-added',
+      });
+    }
   };
 
   const addItem = addToCart;
