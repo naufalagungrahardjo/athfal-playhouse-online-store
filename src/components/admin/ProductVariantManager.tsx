@@ -8,6 +8,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useQueryClient } from '@tanstack/react-query';
 import { normalizeDivisions } from '@/hooks/useProductVariants';
 import { formatCurrency } from '@/lib/utils';
+import { useAuth } from '@/contexts/AuthContext';
 
 interface Variant {
   id?: string;
@@ -23,6 +24,8 @@ interface ProductVariantManagerProps {
 }
 
 export const ProductVariantManager = ({ productDbId }: ProductVariantManagerProps) => {
+  const { user } = useAuth();
+  const canManageVariants = user?.role === 'super_admin' || user?.role === 'orders_manager';
   const [variants, setVariants] = useState<Variant[]>([]);
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
@@ -60,6 +63,7 @@ export const ProductVariantManager = ({ productDbId }: ProductVariantManagerProp
   };
 
   const removeVariant = async (index: number) => {
+    if (!canManageVariants) return;
     const variant = variants[index];
     if (variant.id) {
       await supabase.from('product_variants').delete().eq('id', variant.id);
@@ -109,6 +113,7 @@ export const ProductVariantManager = ({ productDbId }: ProductVariantManagerProp
   const divisionsTotal = (divisions: number[]) => divisions.reduce((sum, d) => sum + (Number(d) || 0), 0);
 
   const saveVariants = async () => {
+    if (!canManageVariants) return;
     if (!productDbId) {
       toast({ variant: 'destructive', title: 'Error', description: 'Save the product first before adding variants.' });
       return;
@@ -171,7 +176,10 @@ export const ProductVariantManager = ({ productDbId }: ProductVariantManagerProp
   }
 
   return (
-    <div className="border rounded-lg p-4 space-y-4">
+    <fieldset disabled={!canManageVariants} className="border rounded-lg p-4 space-y-4">
+      {!canManageVariants && (
+        <p className="text-sm text-muted-foreground">Only super admins and order managers can edit price variants.</p>
+      )}
       <div className="flex items-center justify-between">
         <Label className="text-base font-semibold">Price Variants (Sub-Products)</Label>
         <Button type="button" variant="outline" size="sm" onClick={addVariant}>
@@ -284,6 +292,6 @@ export const ProductVariantManager = ({ productDbId }: ProductVariantManagerProp
           {loading ? 'Saving...' : 'Save Variants'}
         </Button>
       )}
-    </div>
+    </fieldset>
   );
 };

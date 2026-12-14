@@ -314,8 +314,7 @@ export const useOrderProcessing = () => {
         logger.error(`[${errorId}] Unique code assignment failed (non-blocking): ${uniqueCodeError.message}`);
       }
 
-      // Set up per-division payments (first division paid, remaining unpaid).
-      // Non-variant items become a single fully-paid payment.
+      // All divisions and full payments start unpaid until staff confirm receipt.
       const { error: paymentsSetupError } = await supabase
         .rpc('setup_order_payments_for_order' as any, { p_order_id: orderId });
 

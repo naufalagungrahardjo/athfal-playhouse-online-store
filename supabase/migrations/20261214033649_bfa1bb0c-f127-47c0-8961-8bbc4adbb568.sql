@@ -1,0 +1,6 @@
+ALTER POLICY "Admins or owners can insert order payments" ON public.order_payments WITH CHECK (EXISTS (SELECT 1 FROM public.admin_accounts a WHERE lower(a.email) = lower((SELECT auth.email())) AND a.role IN ('super_admin','orders_manager','order_staff')));
+ALTER POLICY "Promo managers can insert promo_codes" ON public.promo_codes WITH CHECK ((SELECT public.is_super_admin(auth.email())));
+ALTER POLICY "Promo managers can update promo_codes" ON public.promo_codes USING ((SELECT public.is_super_admin(auth.email()))) WITH CHECK ((SELECT public.is_super_admin(auth.email())));
+ALTER POLICY "Promo managers can delete promo_codes" ON public.promo_codes USING ((SELECT public.is_super_admin(auth.email())));
+ALTER POLICY "Admins can insert product variants" ON public.product_variants WITH CHECK (EXISTS (SELECT 1 FROM public.admin_accounts a WHERE lower(a.email) = lower((SELECT auth.email())) AND a.role IN ('super_admin','orders_manager')));
+ALTER POLICY "Admins can update product variants" ON public.product_variants USING (EXISTS (SELECT 1 FROM public.admin_accounts a WHERE lower(a.email) = lower((SELECT auth.email())) AND a.role IN ('super_admin','orders_manager'))) WITH CHECK (EXISTS (SELECT 1 FROM public.admin_accounts a WHERE lower(a.email) = lower((SELECT auth.email())) AND a.role IN ('super_admin','orders_manager')));

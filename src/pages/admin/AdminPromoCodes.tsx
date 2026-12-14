@@ -69,6 +69,7 @@ const AdminPromoCodes = () => {
   });
   const { toast } = useToast();
   const { user } = useAuth();
+  const canManagePromos = user?.role === 'super_admin';
   const { categories } = useCategories();
   const { products } = useCart();
 
@@ -109,6 +110,7 @@ const AdminPromoCodes = () => {
   };
 
   const handleOpenDialog = (promo?: PromoCode) => {
+    if (!canManagePromos) return;
     if (promo) {
       setCurrentPromo(promo);
       setFormData({
@@ -139,6 +141,7 @@ const AdminPromoCodes = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!canManagePromos) return;
     
     try {
       const promoData = {
@@ -163,6 +166,7 @@ const AdminPromoCodes = () => {
   };
 
   const handleDeletePromo = async (id: string) => {
+    if (!canManagePromos) return;
     if (!confirm("Are you sure you want to delete this promo code?")) return;
     
     try {
@@ -233,6 +237,7 @@ const AdminPromoCodes = () => {
           </Button>
           <Button 
             onClick={() => handleOpenDialog()} 
+            disabled={!canManagePromos}
             className="flex items-center gap-2 bg-athfal-pink hover:bg-athfal-pink/90"
           >
             <PlusCircle size={16} />
@@ -240,6 +245,10 @@ const AdminPromoCodes = () => {
           </Button>
         </div>
       </div>
+
+      {!canManagePromos && (
+        <p className="text-sm text-muted-foreground">Only super admins can create, edit, or delete promo codes.</p>
+      )}
 
       <div className="bg-white rounded-md shadow">
         <Table>
@@ -289,10 +298,10 @@ const AdminPromoCodes = () => {
                     <TableCell>{formatDate(promo.valid_from)}</TableCell>
                     <TableCell>{formatDate(promo.valid_until)}</TableCell>
                     <TableCell className="text-right space-x-2">
-                      <Button variant="outline" size="sm" onClick={() => handleOpenDialog(promo)}>
+                      <Button variant="outline" size="sm" disabled={!canManagePromos} onClick={() => handleOpenDialog(promo)}>
                         <Pencil size={16} className="mr-1" /> Edit
                       </Button>
-                      <Button variant="outline" size="sm" className="text-red-500" onClick={() => handleDeletePromo(promo.id)}>
+                      <Button variant="outline" size="sm" disabled={!canManagePromos} className="text-red-500" onClick={() => handleDeletePromo(promo.id)}>
                         <Trash2 size={16} className="mr-1" /> Delete
                       </Button>
                     </TableCell>
