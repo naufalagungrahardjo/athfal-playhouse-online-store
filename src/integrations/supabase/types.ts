@@ -1002,6 +1002,7 @@ export type Database = {
           payment_method: string
           payment_note: string | null
           promo_code: string | null
+          promo_usage_counted: boolean
           status: string
           stock_deducted: boolean
           subtotal: number
@@ -1034,6 +1035,7 @@ export type Database = {
           payment_method: string
           payment_note?: string | null
           promo_code?: string | null
+          promo_usage_counted?: boolean
           status?: string
           stock_deducted?: boolean
           subtotal: number
@@ -1065,6 +1067,7 @@ export type Database = {
           payment_method?: string
           payment_note?: string | null
           promo_code?: string | null
+          promo_usage_counted?: boolean
           status?: string
           stock_deducted?: boolean
           subtotal?: number
@@ -2064,6 +2067,22 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      _create_mdr_expense_for_order_impl: {
+        Args: { p_order_id: string }
+        Returns: boolean
+      }
+      _deduct_stock_for_order_impl: {
+        Args: { p_order_id: string }
+        Returns: boolean
+      }
+      _restore_stock_for_order_impl: {
+        Args: { p_order_id: string }
+        Returns: boolean
+      }
+      _setup_order_payments_for_order_impl: {
+        Args: { p_order_id: string }
+        Returns: boolean
+      }
       add_expense_via_share: {
         Args: {
           p_amount: number
@@ -2100,6 +2119,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      can_finalize_checkout_order: {
+        Args: { p_order_id: string }
+        Returns: boolean
+      }
       can_insert_order_item: { Args: { p_order_id: string }; Returns: boolean }
       can_insert_order_payment: {
         Args: { p_order_id: string }
@@ -2109,6 +2132,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      can_view_checkin_photo: { Args: { p_name: string }; Returns: boolean }
       can_view_financials: {
         Args: Record<PropertyKey, never>
         Returns: boolean
@@ -2250,6 +2274,10 @@ export type Database = {
       }
       increment_promo_usage_by_code: {
         Args: { promo_code_value: string }
+        Returns: boolean
+      }
+      increment_promo_usage_for_order: {
+        Args: { p_order_id: string }
         Returns: boolean
       }
       is_admin_account: { Args: { email: string }; Returns: boolean }

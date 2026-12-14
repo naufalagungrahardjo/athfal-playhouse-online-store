@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { EvidenceLink } from "@/components/evidence/EvidenceMedia";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -152,7 +153,7 @@ export default function CheckInOutLogTab({ programs, students }: Props) {
                     </TableCell>
                     <TableCell>
                       {r.photo_url ? (
-                        <a href={r.photo_url} target="_blank" rel="noopener noreferrer" className="underline text-primary text-xs">View</a>
+                        <EvidenceLink value={r.photo_url} className="underline text-primary text-xs">View</EvidenceLink>
                       ) : "—"}
                     </TableCell>
                     <TableCell className="text-xs">{r.teacher_email}</TableCell>

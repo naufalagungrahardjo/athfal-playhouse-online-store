@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { csvCell } from "@/lib/csvSafe";
 import { useToast } from "@/hooks/use-toast";
 import { usePromoCodes } from '@/hooks/usePromoCodes';
 import { Button } from "@/components/ui/button";
@@ -211,7 +212,7 @@ const AdminPromoCodes = () => {
       const discount = p.discount_type === 'fixed' ? `Rp${p.discount_amount}` : `${p.discount_percentage}%`;
       return [p.code, discount, p.description || "", s.status, String(p.usage_count), p.usage_limit != null ? String(p.usage_limit) : "∞", formatDate(p.valid_from), formatDate(p.valid_until), p.applies_to];
     });
-    const csv = [headers.join(","), ...rows.map(r => r.map(f => `"${(f || "").replace(/"/g, '""')}"`).join(","))].join("\r\n");
+    const csv = [headers.join(","), ...rows.map(r => r.map(f => csvCell(f)).join(","))].join("\r\n");
     const blob = new Blob([csv], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a"); a.href = url; a.download = "promo_codes.csv";

@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useEvidenceUrl } from "@/components/evidence/EvidenceMedia";
 import { useChildAttendance, ChildAttendanceRow } from "@/hooks/useChildAttendance";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Badge } from "@/components/ui/badge";
@@ -279,19 +280,7 @@ function PhotoSlot({
     <div className="rounded-md overflow-hidden bg-muted/40">
       <div className="aspect-square bg-muted flex items-center justify-center">
         {record?.photo_url ? (
-          <button
-            type="button"
-            onClick={() => onZoom?.(record.photo_url!, label)}
-            className="w-full h-full block focus:outline-none focus:ring-2 focus:ring-primary"
-            aria-label={`Zoom ${label} photo`}
-          >
-            <img
-              src={record.photo_url}
-              alt={label}
-              className="w-full h-full object-cover cursor-zoom-in"
-              loading="lazy"
-            />
-          </button>
+          <CheckinPhoto value={record.photo_url} label={label} onZoom={onZoom} />
         ) : (
           <ImageIcon className="h-8 w-8 text-muted-foreground/50" />
         )}
@@ -307,3 +296,17 @@ function PhotoSlot({
 }
 
 export default ChildAttendancePanel;
+function CheckinPhoto({ value, label, onZoom }: { value: string; label: string; onZoom?: (url: string, alt: string) => void }) {
+  const url = useEvidenceUrl(value);
+  if (!url) return null;
+  return (
+    <button
+      type="button"
+      onClick={() => onZoom?.(url, label)}
+      className="w-full h-full block focus:outline-none focus:ring-2 focus:ring-primary"
+      aria-label={`Zoom ${label} photo`}
+    >
+      <img src={url} alt={label} className="w-full h-full object-cover cursor-zoom-in" loading="lazy" />
+    </button>
+  );
+}

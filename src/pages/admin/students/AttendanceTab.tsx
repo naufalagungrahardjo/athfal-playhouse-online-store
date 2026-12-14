@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { csvCell } from "@/lib/csvSafe";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -279,7 +280,7 @@ export default function AttendanceTab({ programs, students, enrollments, attenda
         }
       }
     }
-    const csv = [headers.join(","), ...rows.map(r => r.map(f => `"${(f || "").replace(/"/g, '""')}"`).join(","))].join("\r\n");
+    const csv = [headers.join(","), ...rows.map(r => r.map(f => csvCell(f)).join(","))].join("\r\n");
     const blob = new Blob([csv], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a"); a.href = url; a.download = "attendance_report.csv";

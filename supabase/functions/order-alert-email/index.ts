@@ -36,10 +36,13 @@ serve(async (req) => {
 
     const body = await req.json().catch(() => ({}));
     const orderId = body?.orderId;
+    const lookupToken = body?.lookupToken;
+    const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-    if (!orderId || typeof orderId !== "string") {
+    if (!orderId || typeof orderId !== "string" || !UUID_RE.test(orderId) ||
+        !lookupToken || typeof lookupToken !== "string" || !UUID_RE.test(lookupToken)) {
       return new Response(
-        JSON.stringify({ success: false, error: "orderId is required" }),
+        JSON.stringify({ success: false, error: "orderId and lookupToken are required" }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
@@ -53,6 +56,7 @@ serve(async (req) => {
       .from("orders")
       .select("id, customer_name, customer_email, customer_phone, customer_address, child_name, child_age, child_birthdate, guardian_status, notes, payment_method, total_amount, subtotal, tax_amount, discount_amount, promo_code, created_at")
       .eq("id", orderId)
+      .eq("lookup_token", lookupToken)
       .maybeSingle();
     if (orderLookupError || !orderRow) {
       return new Response(

@@ -1,4 +1,5 @@
 import { csvCell } from "@/lib/csvSafe";
+import { EvidenceLink, evidencePath } from "@/components/evidence/EvidenceMedia";
 import { useState, useEffect, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -392,20 +393,7 @@ export default function AdminAllTeachers() {
   }, [checkRecords, ciClass, ciStudent, ciTeacher, ciFrom, ciTo]);
 
   // Convert a Supabase storage public/signed URL into the object path inside the bucket
-  const extractStoragePath = (url: string): string | null => {
-    try {
-      const marker = "/teacher-evidence/";
-      const idx = url.indexOf(marker);
-      if (idx === -1) return null;
-      let path = url.slice(idx + marker.length);
-      const q = path.indexOf("?");
-      if (q !== -1) path = path.slice(0, q);
-      // Some signed URLs have format /object/sign/teacher-evidence/<path>
-      return decodeURIComponent(path);
-    } catch {
-      return null;
-    }
-  };
+  const extractStoragePath = (url: string): string | null => evidencePath(url);
 
   const collectStoragePaths = (records: CheckRecord[]) => {
     const paths: string[] = [];
@@ -746,7 +734,7 @@ export default function AdminAllTeachers() {
                         <TableCell>{a.leave_time || "-"}</TableCell>
                         <TableCell>{(a.sessions || []).map(s => SESSION_OPTIONS.find(o => o.id === s)?.label || s).join(", ") || "-"}</TableCell>
                         <TableCell>
-                          {a.evidence_url ? <a href={a.evidence_url} target="_blank" rel="noopener noreferrer" className="text-primary underline text-xs">View</a> : "-"}
+                          {a.evidence_url ? <EvidenceLink value={a.evidence_url} className="text-primary underline text-xs">View</EvidenceLink> : "-"}
                         </TableCell>
                         <TableCell className="max-w-[200px] truncate">{a.remarks || "-"}</TableCell>
                         {isSuperAdmin && (
@@ -1204,7 +1192,7 @@ export default function AdminAllTeachers() {
                           </TableCell>
                           <TableCell>
                             {r.photo_url
-                              ? <a href={r.photo_url} target="_blank" rel="noopener noreferrer" className="text-primary underline text-xs">View</a>
+                              ? <EvidenceLink value={r.photo_url} className="text-primary underline text-xs">View</EvidenceLink>
                               : "—"}
                           </TableCell>
                           <TableCell className="text-xs">{r.teacher_email}</TableCell>

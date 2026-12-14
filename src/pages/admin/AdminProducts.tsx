@@ -1,4 +1,5 @@
 
+import { csvCell } from "@/lib/csvSafe";
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Plus, Download, ArrowUpAZ, ArrowDownAZ } from 'lucide-react';
@@ -83,7 +84,7 @@ const AdminProducts = () => {
       p.product_id, p.name, p.description, p.category, String(p.price), String(p.tax), String(p.stock),
       String(p.first_payment), String(p.installment), String(p.installment_months),
     ]);
-    const csv = [headers.join(","), ...rows.map(r => r.map(f => `"${(f || "").replace(/"/g, '""')}"`).join(","))].join("\r\n");
+    const csv = [headers.join(","), ...rows.map(r => r.map(f => csvCell(f)).join(","))].join("\r\n");
     const blob = new Blob([csv], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a"); a.href = url; a.download = "products.csv";

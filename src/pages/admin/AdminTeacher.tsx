@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
+import { evidenceRef } from "@/components/evidence/EvidenceMedia";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
@@ -204,11 +205,7 @@ export default function AdminTeacher() {
         const filePath = `${email}/${today}-${Date.now()}.${file.name.split('.').pop()}`;
         const { error } = await supabase.storage.from("teacher-evidence").upload(filePath, file);
         if (error) throw error;
-        const { data: signedData, error: signError } = await supabase.storage
-          .from("teacher-evidence")
-          .createSignedUrl(filePath, 86400); // 24 hour expiry
-        if (signError) throw signError;
-        setEvidenceUrl(signedData.signedUrl);
+        setEvidenceUrl(evidenceRef(filePath));
         toast({ title: "Uploaded", description: "Evidence image uploaded." });
       }
     } catch (err: any) {

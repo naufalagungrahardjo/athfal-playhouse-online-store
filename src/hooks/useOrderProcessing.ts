@@ -167,23 +167,7 @@ export const useOrderProcessing = () => {
           return { success: false };
         }
 
-        // Reserve the usage slot atomically via secure RPC (no need to know current count)
-        const { data: reserved, error: promoIncError } = await supabase
-          .rpc('increment_promo_usage_by_code' as any, {
-            promo_code_value: orderData.promoCode
-          });
-
-        if (promoIncError || !reserved) {
-          logger.error(`[${errorId}] Failed to reserve promo usage`);
-          toast({
-            variant: "destructive",
-            title: "Promo quota reached",
-            description: `Sorry, this promo has just reached its limit. [${errorId}]`
-          });
-          setProcessing(false);
-          return { success: false };
-        }
-
+        // Usage is reserved right after the order is created (tied to that order).
         // Promo usage reserved successfully
       }
 
@@ -240,6 +224,21 @@ export const useOrderProcessing = () => {
       }
 
       // Order created successfully
+
+      if (orderData.promoCodeId && orderData.promoCode) {
+        const { data: reserved, error: promoIncError } = await supabase
+          .rpc('increment_promo_usage_for_order' as any, { p_order_id: orderId });
+        if (promoIncError || !reserved) {
+          logger.error(`[${errorId}] Failed to reserve promo usage`);
+          toast({
+            variant: "destructive",
+            title: "Promo quota reached",
+            description: `Sorry, this promo has just reached its limit. [${errorId}]`
+          });
+          setProcessing(false);
+          return { success: false };
+        }
+      }
 
       // Create order items - store base product_id so stock trigger can match
       const baseProductIds = [...new Set(orderData.items.map((item) => getBaseProductId(item.product.id)).filter(Boolean))];
@@ -352,15 +351,6 @@ export const useOrderProcessing = () => {
         description: `Your order has been placed successfully! Order ID: ${orderId.slice(0, 8)}`
       });
 
-      // Send order alert emails (fire-and-forget, don't block checkout)
-      try {
-        supabase.functions.invoke('order-alert-email', {
-          body: { orderId },
-        });
-      } catch (alertError) {
-        logger.error('Order alert email failed (non-blocking):', alertError);
-      }
-
       // Retrieve lookup_token via SECURITY DEFINER RPC (works for guest users too)
       let lookupToken: string | undefined;
       try {
@@ -369,6 +359,12 @@ export const useOrderProcessing = () => {
         lookupToken = token || undefined;
       } catch {
         logger.error(`[${errorId}] Failed to retrieve lookup token (non-blocking)`);
+      }
+
+      // Send order alert emails (fire-and-forget); the lookup token proves this caller placed the order
+      if (lookupToken) {
+        supabase.functions.invoke('order-alert-email', { body: { orderId, lookupToken } })
+          .catch(() => logger.error('Order alert email failed (non-blocking)'));
       }
 
       setProcessing(false);

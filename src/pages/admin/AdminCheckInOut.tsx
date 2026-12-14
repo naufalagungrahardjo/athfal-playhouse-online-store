@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { EvidenceImg, EvidenceLink, evidenceRef } from "@/components/evidence/EvidenceMedia";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
@@ -168,11 +169,7 @@ export default function AdminCheckInOut() {
           .from("teacher-evidence")
           .upload(filePath, compressed, { contentType: "image/jpeg" });
         if (upErr) throw upErr;
-        const { data: signed, error: sErr } = await supabase.storage
-          .from("teacher-evidence")
-          .createSignedUrl(filePath, 60 * 60 * 24 * 365);
-        if (sErr) throw sErr;
-        evidence_url = signed.signedUrl;
+        evidence_url = evidenceRef(filePath);
       }
       const now = new Date().toISOString();
       const { error } = await supabase.from("teacher_attendance").insert({
@@ -367,11 +364,7 @@ export default function AdminCheckInOut() {
           .from("teacher-evidence")
           .upload(filePath, compressed, { contentType: "image/jpeg" });
         if (upErr) throw upErr;
-        const { data: signed, error: sErr } = await supabase.storage
-          .from("teacher-evidence")
-          .createSignedUrl(filePath, 60 * 60 * 24 * 365); // 1 year
-        if (sErr) throw sErr;
-        photo_url = signed.signedUrl;
+        photo_url = evidenceRef(filePath);
         photo_storage = "supabase";
       }
 
@@ -660,9 +653,9 @@ export default function AdminCheckInOut() {
               {todayRecords.map((r) => (
                 <li key={r.id} className="py-2 flex items-center gap-3">
                   {r.photo_url ? (
-                    <a href={r.photo_url} target="_blank" rel="noopener noreferrer">
-                      <img src={r.photo_url} alt="evidence" className="w-12 h-12 object-cover rounded border" />
-                    </a>
+                    <EvidenceLink value={r.photo_url}>
+                      <EvidenceImg value={r.photo_url} alt="evidence" className="w-12 h-12 object-cover rounded border" />
+                    </EvidenceLink>
                   ) : (
                     <div className="w-12 h-12 rounded border bg-muted" />
                   )}
@@ -700,9 +693,9 @@ export default function AdminCheckInOut() {
               {teacherRecords.map((t) => (
                 <li key={t.id} className="py-2 flex items-center gap-3">
                   {t.evidence_url ? (
-                    <a href={t.evidence_url} target="_blank" rel="noopener noreferrer">
-                      <img src={t.evidence_url} alt="evidence" className="w-12 h-12 object-cover rounded border" />
-                    </a>
+                    <EvidenceLink value={t.evidence_url}>
+                      <EvidenceImg value={t.evidence_url} alt="evidence" className="w-12 h-12 object-cover rounded border" />
+                    </EvidenceLink>
                   ) : (
                     <div className="w-12 h-12 rounded border bg-muted" />
                   )}
